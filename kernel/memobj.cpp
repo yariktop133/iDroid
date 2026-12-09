@@ -372,6 +372,15 @@ bool find_local_covering(uint64_t addr, uint64_t len, LocalMap* out) {
   return false;
 }
 
+// Replacing a shared destination would discard writes to its backing. Require one
+// private mapping to cover the whole range, including between its endpoints.
+bool private_destination(uint64_t addr, uint64_t size) {
+  LocalMap local;
+  if (find_local_covering(addr, size, &local)) return !local.shared;
+  MapInfo info;
+  return map_info(addr, &info) && !info.shared && size <= info.hi - addr;
+}
+
 // Atomically registers a transient write-guard for [addr, addr + len) so any concurrent
 // write while snapshotting flips the guard off (via on_write_fault). Returns true if the
 // guard was installed and the range is now read-only.
@@ -558,9 +567,10 @@ int vm_copy(uint64_t src, uint64_t size, uint64_t dst) {
   if (!size) return 0;
   if (!vm::range_in_guest(src, size) || !vm::range_in_guest(dst, size)) return 1;
 
-  // Small, unaligned, or overlapping copies go straight to memmove.
+  // Small, unaligned, overlapping, and shared or split destinations keep their mappings.
   if (size < kCowMinSize || (src & (vm::kPage - 1)) || (dst & (vm::kPage - 1)) ||
-      (size & (vm::kPage - 1)) || (src < dst + size && dst < src + size)) {
+      (size & (vm::kPage - 1)) || (src < dst + size && dst < src + size) ||
+      !private_destination(dst, size)) {
     prepare_write(dst, size);
     memmove(reinterpret_cast<void*>(dst), reinterpret_cast<void*>(src), size);
     return 0;

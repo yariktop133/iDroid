@@ -31,7 +31,7 @@ int remap(uint64_t* addr, uint64_t size, uint64_t mask, uint32_t flags, uint64_t
           int* cur, int* max);
 
 // mach_vm_copy within this task: uses zero-copy CoW for large page-aligned non-overlapping
-// copies, falling back to memmove otherwise. Returns a kern_return_t.
+// copies into a single private mapping, falling back to memmove otherwise. Returns a kern_return_t.
 int vm_copy(uint64_t src, uint64_t size, uint64_t dst);
 
 // Async-signal-safe SIGSEGV (SEGV_ACCERR) handler hook: if `addr` lies in a write-protected

@@ -6,7 +6,7 @@
 # on (scripts/run.sh).
 #   scripts/test-guest.sh [test...]
 cd "$(dirname "$0")/.."
-TESTS="${*:-foundation spawn fork xpcreply xpcburst manyports portsets bigdir volattr clone mementry workloops workloop_sync bootfixes killed mincore persona portchurn devid workgroup remapshare sendonce rwlock}"
+TESTS="${*:-foundation spawn fork xpcreply xpcburst manyports portsets bigdir volattr clone mementry workloops workloop_sync bootfixes killed mincore persona portchurn devid workgroup remapshare vmcopy sendonce rwlock}"
 failed=0
 for t in $TESTS; do
   if scripts/run.sh /usr/local/bin/$t 2>&1 | grep -q '^done$'; then
